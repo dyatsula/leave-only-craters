@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leave Only Craters</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Courier New",Courier,monospace;color:#fff}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #hud{position:fixed;inset:0;overflow:hidden;pointer-events:none;font-weight:700;text-shadow:0 0 4px #000,0 1px 2px #000;font-size:clamp(13px,1.9vh,22px);letter-spacing:.04em}
+  .osd{position:absolute;white-space:pre}
+  #osd-tl{left:4%;top:5%}
+  #osd-tr{right:4%;top:5%;text-align:right}
+  #osd-bl{left:4%;bottom:6%}
+  #objective{left:50%;top:5%;transform:translateX(-50%);text-align:center;opacity:.9;white-space:pre-line;width:52%}
+  #cc,#sub{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);max-width:70%;text-align:center}
+  #cc{bottom:21%;opacity:.85}
+  #cc span,#sub span{background:#000;padding:.15em .5em;line-height:1.55;text-shadow:none;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  #prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);text-align:center;white-space:pre-line}
+  #dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff;opacity:.55}
+  #bars{position:absolute;left:50%;top:66%;transform:translateX(-50%);width:min(340px,60%);display:none}
+  .bar{height:12px;border:2px solid #fff;margin-top:1.6em;position:relative;background:rgba(0,0,0,.5)}
+  .bar::before{content:attr(data-l);position:absolute;left:0;top:-1.4em;font-size:.8em;white-space:nowrap}
+  #guide{position:absolute;display:none;transform:translate(-50%,-50%);text-align:center;color:#f4efd8;white-space:nowrap}
+  #guide-arrow{font-size:1.8em;line-height:1}
+  #guide-text{display:block;margin-top:.35em;font-size:.85em;background:rgba(0,0,0,.6);padding:.1em .45em}
+  .bar i{display:block;height:100%;background:#fff;width:0}
+  .bar.warn i{background:#ff3b3b}
+  .bar b{position:absolute;top:0;bottom:0;width:2px;background:#ff3b3b}
+  #card{position:absolute;right:4%;top:18%;white-space:pre;font-size:.82em;line-height:1.5;opacity:.86}
+  #hotbar{position:absolute;left:50%;bottom:2.5%;transform:translateX(-50%);display:none;gap:6px}
+  #hotbar .slot{min-width:92px;padding:5px 8px;background:rgba(10,10,10,.55);border:1px solid rgba(235,232,223,.25);text-align:left;line-height:1.25;text-shadow:none}
+  #hotbar .slot b{font-size:.75em;opacity:.7;margin-right:6px}
+  #hotbar .slot span{font-size:.72em}
+  #hotbar .slot i{display:block;font-style:normal;font-size:.68em;opacity:.75}
+  #hotbar .slot.sel{border-color:#e9e4d6;background:rgba(40,38,32,.75)}
+  #hotbar .slot.empty{opacity:.3}
+  .inv{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;font-size:.85em;text-shadow:none}
+  .inv h3{font-size:.85em;letter-spacing:.12em;margin:0 0 8px;opacity:.7}
+  .inv-item{border:1px solid rgba(235,232,223,.2);padding:7px 9px;margin-bottom:6px}
+  .inv-item.sel{border-color:#e9e4d6}
+  .inv-item div{display:flex;justify-content:space-between;gap:10px}
+  .inv-item span{opacity:.75}
+  .inv-item p{margin:4px 0 0;font-weight:400;opacity:.75;font-size:.9em;line-height:1.35}
+  .inv-stat{display:grid;grid-template-columns:70px 1fr 44px;gap:8px;align-items:center;margin-bottom:6px}
+  .inv-stat div{height:8px;border:1px solid rgba(235,232,223,.4)}
+  .inv-stat i{display:block;height:100%;background:#e9e4d6}
+  .inv-stat em{font-style:normal;opacity:.8}
+  .inv-crew{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+  .inv-crew span{opacity:.6;font-weight:400}
+  @media (max-width:700px){.inv{grid-template-columns:1fr}#hotbar .slot{min-width:0}}
+  #notebook{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,10,24,.9);border:2px solid #fff;padding:1.2em 1.6em;white-space:pre;display:none;line-height:1.5}
+  #mask-driver,#mask-sight,#mask-peri{position:absolute;inset:0;display:none}
+  #mask-peri::before{content:"";position:absolute;left:50%;top:50%;width:92%;height:46vh;transform:translate(-50%,-50%);border-radius:12px;box-shadow:0 0 0 200vmax #030303}
+  #peri-read{position:absolute;left:50%;top:calc(50% + 25vh);transform:translateX(-50%);text-align:center;white-space:pre}
+  #mask-driver::before{content:"";position:absolute;left:12%;right:12%;top:40%;bottom:40%;box-shadow:0 0 0 200vmax #030303;border-radius:3px}
+  #mask-sight::before{content:"";position:absolute;left:50%;top:50%;width:76vmin;height:76vmin;margin:-38vmin;border-radius:50%;box-shadow:0 0 0 200vmax #020202}
+  #reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60vmin;height:60vmin}
+  #sight-read{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);text-align:center;white-space:pre}
+  #hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,#500 100%);opacity:0}
+  #fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .9s}
+  /* Menus: plain and dark. No tape styling; that belongs to the picture, not the menus. */
+  #screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:auto;background:#0c0c0d;color:#e9e4d6;cursor:default;font:400 clamp(14px,1.9vh,19px)/1.6 system-ui,"Segoe UI",Roboto,sans-serif;text-shadow:none;letter-spacing:normal;padding:0 16px}
+  #screen.dark{cursor:none}
+  #screen.hidden{display:none}
+  #screen h1{font:700 clamp(30px,7vh,76px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:.14em;margin:.15em 0 .35em;text-transform:uppercase}
+  #screen h1::after{content:"";display:block;width:3.2em;height:1px;margin:.45em auto 0;background:#8b8370}
+  #screen p{max-width:60ch;margin:.4em auto;white-space:pre-line}
+  #screen .btn{margin:.45em;min-width:13em;min-height:44px;padding:.55em 1.4em;border:1px solid #8b8370;background:none;color:#e9e4d6;font:600 .95em system-ui,"Segoe UI",sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+  #screen .btn:hover,#screen .btn:focus-visible{background:#e9e4d6;color:#0c0c0d;border-color:#e9e4d6;outline:none}
+  #screen .sm{font-size:.82em;color:#a39d8e}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="mask-driver"></div>
+  <div id="mask-peri"><div id="peri-read" class="osd"></div></div>
+  <div id="mask-sight">
+    <svg id="reticle" viewBox="-100 -100 200 200" fill="none" stroke="#e8e8d8" stroke-width=".7">
+      <path d="M-90 0H-12M12 0H90M0 -60V-12M0 12V90"/>
+      <path d="M-40 -3V3M-20 -3V3M20 -3V3M40 -3V3M-60 -3V3M60 -3V3M-3 20H3M-3 40H3M-3 60H3"/>
+      <path d="M-5 0L0 5L5 0"/>
+    </svg>
+    <div id="sight-read" class="osd"></div>
+  </div>
+  <div id="dot"></div>
+  <div id="osd-tl" class="osd"></div>
+  <div id="osd-tr" class="osd"></div>
+  <div id="osd-bl" class="osd"></div>
+  <div id="objective" class="osd"></div>
+  <div id="card"></div>
+  <div id="cc"><span id="cc-t"></span></div>
+  <div id="sub"><span id="sub-t"></span></div>
+  <div id="guide"><span id="guide-arrow">&#10148;</span><span id="guide-text"></span></div>
+  <div id="prompt"></div>
+  <div id="bars">
+    <div class="bar" id="bar-a"><i></i></div>
+    <div class="bar" id="bar-b"><i></i><b style="left:80%"></b></div>
+  </div>
+  <div id="hotbar"></div>
+  <div id="notebook"></div>
+  <div id="hurt"></div>
+  <div id="fade"></div>
+  <div id="screen"></div>
+</div>
+<!--BUNDLE-->
+</body>
+</html>

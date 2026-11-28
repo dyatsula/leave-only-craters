@@ -1,0 +1,23 @@
+{
+  "name": "leave-only-craters",
+  "version": "1.0.0",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "node build.mjs",
+    "dev": "node build.mjs --dev",
+    "voices": "node tools/gen-voices.mjs",
+    "studio": "node tools/studio.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "First-person VHS horror: alone in a Sturmtiger, every round has a name on it.",
+  "dependencies": {
+    "esbuild": "^0.24.0",
+    "three": "^0.170.0"
+  }
+}

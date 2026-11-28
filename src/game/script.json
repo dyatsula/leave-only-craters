@@ -1,0 +1,363 @@
+{
+  "cast": {
+    "HALE": {
+      "voice": "am_michael",
+      "speed": 1,
+      "role": "Squad leader. Gruff, serious."
+    },
+    "FINCH": {
+      "voice": "bm_lewis",
+      "speed": 1,
+      "role": "British. Nerdy. Walks Walt through the tank."
+    },
+    "PIKE": {
+      "voice": "am_adam",
+      "speed": 1,
+      "role": "The joker."
+    }
+  },
+  "scenes": [
+    {
+      "id": "camp",
+      "title": "The camp",
+      "lines": [
+        {
+          "id": "wake.1",
+          "who": "HALE",
+          "text": "Walt. On your feet. That's an order.",
+          "when": "Walt comes to on the ground in the camp"
+        },
+        {
+          "id": "wake.2",
+          "who": "PIKE",
+          "text": "Easy, Sarge. He just got blown up. Give him a second.",
+          "when": "Walt comes to on the ground in the camp"
+        },
+        {
+          "id": "wake.3",
+          "who": "HALE",
+          "text": "He doesn't have a second. Walt, the tank. It's the only thing out here still in one piece.",
+          "when": "Walt comes to on the ground in the camp"
+        },
+        {
+          "id": "wake.4",
+          "who": "FINCH",
+          "text": "She's a Sturmtiger; A rocket mortar on a Tiger chassis. Quite remarkable, really.",
+          "when": "Walt comes to on the ground in the camp"
+        },
+        {
+          "id": "wake.5",
+          "who": "PIKE",
+          "text": "He's in love with it; Don't encourage him.",
+          "when": "Walt comes to on the ground in the camp"
+        },
+        {
+          "id": "wake.6",
+          "who": "FINCH",
+          "text": "She'll need fuel, though. The Germans kept jerry cans somewhere in this camp. Have a look around.",
+          "when": "Walt comes to on the ground in the camp"
+        },
+        {
+          "id": "examine.hale.1",
+          "who": "HALE",
+          "text": "Don't look at that. Walt. Keep moving.",
+          "when": "Examining: hale"
+        },
+        {
+          "id": "examine.grenade.1",
+          "who": "PIKE",
+          "text": "That's embarrassing.",
+          "when": "Examining: grenade"
+        },
+        {
+          "id": "examine.grenade.2",
+          "who": "FINCH",
+          "text": "I did say we ought to spread out.",
+          "when": "Examining: grenade"
+        },
+        {
+          "id": "examine.back.1",
+          "who": "PIKE",
+          "text": "Did you do that one, Walt?  Never mind. Don't answer that.",
+          "when": "Examining: back"
+        },
+        {
+          "id": "gotFuel.1",
+          "who": "FINCH",
+          "text": "That's petrol. Good. The filler cap is on the back deck. Pour it in.",
+          "when": "He picks up the jerrycan"
+        },
+        {
+          "id": "fueledUp.1",
+          "who": "FINCH",
+          "text": "Lovely. Now climb in. The hatch on top is open.",
+          "when": "The tank is fuelled"
+        }
+      ]
+    },
+    {
+      "id": "startup",
+      "title": "Starting the tank",
+      "lines": [
+        {
+          "id": "inside.1",
+          "who": "FINCH",
+          "text": "Driver's seat, front left. Sit down, and I'll walk you through it.",
+          "when": "First time inside the tank"
+        },
+        {
+          "id": "seat.1",
+          "who": "FINCH",
+          "text": "First, crank the starter. She's cold, so she might cough. Just try again if she does.",
+          "when": "Sitting in the driver's seat, engine off"
+        },
+        {
+          "id": "engine.1",
+          "who": "PIKE",
+          "text": "Listen to that. Every German in the forest just sat up.",
+          "when": "The engine starts"
+        },
+        {
+          "id": "engine.2",
+          "who": "HALE",
+          "text": "Head north up the road. Stay in the middle. The ground off the road is soft.",
+          "when": "The engine starts"
+        }
+      ]
+    },
+    {
+      "id": "road",
+      "title": "The forest road",
+      "lines": [
+        {
+          "id": "banter.1",
+          "who": "PIKE",
+          "text": "So, Finch. What does this tank actually do?",
+          "when": "Driving up the forest road"
+        },
+        {
+          "id": "banter.2",
+          "who": "FINCH",
+          "text": "It fires one very large rocket. Then it takes about ten minutes to reload.",
+          "when": "Driving up the forest road"
+        },
+        {
+          "id": "banter.3",
+          "who": "PIKE",
+          "text": "So it's a bad tank.",
+          "when": "Driving up the forest road"
+        },
+        {
+          "id": "banter.4",
+          "who": "FINCH",
+          "text": "It's a specialised tank.",
+          "when": "Driving up the forest road"
+        }
+      ]
+    },
+    {
+      "id": "blockade",
+      "title": "The log blockade",
+      "lines": [
+        {
+          "id": "blockade.1",
+          "who": "HALE",
+          "text": "Trees across the road. Fresh cut. They knew someone was coming.",
+          "when": "Approaching the log blockade"
+        },
+        {
+          "id": "blockade.2",
+          "who": "FINCH",
+          "text": "Right. Time to load the gun. Stop on level ground, get out of the seat.",
+          "when": "Approaching the log blockade"
+        },
+        {
+          "id": "teach.breech",
+          "who": "FINCH",
+          "text": "Right. First, the red handle on the left side of the gun. Open the breech.",
+          "when": "Loading tutorial: breech"
+        },
+        {
+          "id": "teach.hook",
+          "who": "FINCH",
+          "text": "Now the rack, on the far wall. Pick a round, and hook it on.",
+          "when": "Loading tutorial: hook"
+        },
+        {
+          "id": "teach.winch",
+          "who": "FINCH",
+          "text": "The winch is back by the ladder. Circle your hand, nice and even. Crank too fast, and the round drops.",
+          "when": "Loading tutorial: winch"
+        },
+        {
+          "id": "teach.trolley",
+          "who": "FINCH",
+          "text": "Take the chain overhead. Walk the round left, until it hangs over the tray. Let the swing settle. Then lower it.",
+          "when": "Loading tutorial: trolley"
+        },
+        {
+          "id": "teach.rammer",
+          "who": "FINCH",
+          "text": "Go to the back of the tray, and push the rammer. All the way in.",
+          "when": "Loading tutorial: rammer"
+        },
+        {
+          "id": "teach.close",
+          "who": "FINCH",
+          "text": "Splendid. Same red handle. Shut the breech.",
+          "when": "Loading tutorial: close"
+        },
+        {
+          "id": "teach.fuse",
+          "who": "FINCH",
+          "text": "Last thing. There's a brass pin, just below that handle. Pull it, or the gun won't fire.",
+          "when": "Loading tutorial: fuse"
+        },
+        {
+          "id": "teach.sight",
+          "who": "FINCH",
+          "text": "She's ready. The sight hangs from the roof, by the gun. Put the cross on the target, and fire. Turn the whole tank if you need to.",
+          "when": "Loading tutorial: sight"
+        },
+        {
+          "id": "blockadeDone.1",
+          "who": "PIKE",
+          "text": "I take it back. That is a good tank.",
+          "when": "The blockade is destroyed"
+        },
+        {
+          "id": "blockadeDone.2",
+          "who": "HALE",
+          "text": "Eyes front. Keep moving.",
+          "when": "The blockade is destroyed"
+        }
+      ]
+    },
+    {
+      "id": "mine",
+      "title": "The mine",
+      "lines": [
+        {
+          "id": "mineWarn.1",
+          "who": "HALE",
+          "text": "Stop! Stop the tank. There's a mine in the road ahead.",
+          "when": "Approaching the mine"
+        },
+        {
+          "id": "mineWarn.2",
+          "who": "FINCH",
+          "text": "A Teller mine. If the tracks go over it, we lose the tracks, or worse. You'll have to go out and disarm it.",
+          "when": "Approaching the mine"
+        },
+        {
+          "id": "mineClose.1",
+          "who": "FINCH",
+          "text": "Kneel beside it. Probe the dirt first, then clear it away, then take out the fuse. Gently.",
+          "when": "On foot, near the mine"
+        },
+        {
+          "id": "spareCan.1",
+          "who": "PIKE",
+          "text": "There's a jerry can in the ditch. Fuel doesn't grow on trees, Walt. Go and get it.",
+          "when": "On foot, near the spare jerrycan"
+        },
+        {
+          "id": "mineDone.1",
+          "who": "FINCH",
+          "text": "Excellent. Well done, Walt.",
+          "when": "The mine is disarmed"
+        },
+        {
+          "id": "mineDone.2",
+          "who": "PIKE",
+          "text": "My hands were shaking, and I don't even have hands.",
+          "when": "The mine is disarmed"
+        },
+        {
+          "id": "mineBoom.1",
+          "who": "HALE",
+          "text": "WALT! ARE YOU THERE, WALT?!",
+          "when": "The mine went off and Walt survived"
+        },
+        {
+          "id": "mineBoom.2",
+          "who": "PIKE",
+          "text": "He's okay. He's okay. Right, Walt?",
+          "when": "The mine went off and Walt survived"
+        }
+      ]
+    },
+    {
+      "id": "roadblock",
+      "title": "The German roadblock",
+      "lines": [
+        {
+          "id": "roadblock.1",
+          "who": "HALE",
+          "text": "Roadblock. There's a pillbox on the right, with a machine gun in it.",
+          "when": "Approaching the German roadblock"
+        },
+        {
+          "id": "roadblock.2",
+          "who": "FINCH",
+          "text": "That gun can't get through this armour. It can certainly get through you. Stay inside.",
+          "when": "Approaching the German roadblock"
+        },
+        {
+          "id": "roadblock.3",
+          "who": "PIKE",
+          "text": "They're shooting at a tank with a machine gun. I almost feel bad.",
+          "when": "Approaching the German roadblock"
+        },
+        {
+          "id": "levelEnd.1",
+          "who": "FINCH",
+          "text": "That's the road open.",
+          "when": "The roadblock is destroyed"
+        },
+        {
+          "id": "levelEnd.2",
+          "who": "PIKE",
+          "text": "Hey, Walt. You know we're proud of you, right?",
+          "when": "The roadblock is destroyed"
+        },
+        {
+          "id": "levelEnd.3",
+          "who": "HALE",
+          "text": "Pike.",
+          "when": "The roadblock is destroyed"
+        },
+        {
+          "id": "levelEnd.4",
+          "who": "PIKE",
+          "text": "What? Somebody should say it.",
+          "when": "The roadblock is destroyed"
+        },
+        {
+          "id": "levelEnd.5",
+          "who": "HALE",
+          "text": "Walt. Keep going. We're right behind you.",
+          "when": "The roadblock is destroyed"
+        }
+      ]
+    },
+    {
+      "id": "misc",
+      "title": "Anywhere",
+      "lines": [
+        {
+          "id": "misc.shotWatcher",
+          "who": "PIKE",
+          "text": "Walt? What are you shooting at? There's nothing out there.",
+          "when": "Walt shoots one of the watchers"
+        },
+        {
+          "id": "misc.outOfFuel",
+          "who": "HALE",
+          "text": "Out of fuel? Look beside the tank. There's always a can, Walt. Don't ask me why.",
+          "when": "The tank runs dry with no can nearby"
+        }
+      ]
+    }
+  ]
+}

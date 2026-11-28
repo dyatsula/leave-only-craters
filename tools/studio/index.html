@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Studio</title>
+<style>
+  :root{--bg:#0f1012;--panel:#17181b;--panel2:#1d1f23;--line:#2d3036;--text:#ebe8df;--dim:#9c998f;--accent:#d9c98f;--ink:#16140c;--ok:#7fae86;--warn:#d9a35f;--bad:#d97a6a}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+  header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 16px;background:#121316;border-bottom:1px solid var(--line)}
+  h1{font:700 19px Georgia,serif;letter-spacing:.06em;margin:0}
+  .status{font-size:13px;color:var(--dim)}
+  .status.dirty{color:var(--warn)}
+  .spacer{flex:1}
+  label.chk{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
+  input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent)}
+  button,select{font:inherit;font-size:14px;color:var(--text);background:var(--panel2);border:1px solid var(--line);padding:6px 11px;min-height:36px;cursor:pointer;border-radius:4px}
+  button:hover{border-color:var(--accent)}
+  button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  button.primary{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:600}
+  button:disabled{opacity:.45;cursor:default}
+  button.on{background:var(--accent);color:var(--ink)}
+  a{color:var(--accent)}
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px;max-width:1300px;margin:0 auto}
+  aside{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px}
+  .card h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 8px}
+  .who{font-weight:700;letter-spacing:.06em;color:var(--accent)}
+  .role{font-size:13px;color:var(--dim);margin:2px 0 8px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .cast select{flex:1;min-width:0}
+  .speed{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+  .speed input{flex:1;accent-color:var(--accent)}
+  .tips{font-size:13px;color:var(--dim)}
+  .tips li{margin:3px 0}
+  #log{font:12px/1.4 Consolas,monospace;white-space:pre-wrap;color:var(--dim);max-height:120px;overflow:auto}
+  nav{display:flex;flex-wrap:wrap;gap:6px}
+  nav a{font-size:13px;text-decoration:none;border:1px solid var(--line);padding:3px 8px;border-radius:4px;color:var(--text)}
+  section.scene{margin-bottom:22px}
+  .scene-head{display:flex;gap:12px;align-items:center;margin:0 0 8px}
+  .scene-head h3{font:700 17px Georgia,serif;margin:0}
+  .ln{display:grid;grid-template-columns:110px 1fr 76px;gap:10px;align-items:start;background:var(--panel);border:1px solid var(--line);border-left:3px solid transparent;border-radius:6px;padding:10px;margin-bottom:8px}
+  .ln.changed{border-left-color:var(--warn)}
+  .ln.playing{border-left-color:var(--accent);background:var(--panel2)}
+  .ln select{width:100%}
+  .ln .id{font:12px Consolas,monospace;color:var(--dim);margin-top:6px;word-break:break-all}
+  textarea{width:100%;min-height:52px;resize:vertical;font:15px/1.45 system-ui,"Segoe UI",sans-serif;color:var(--text);background:#111214;border:1px solid var(--line);border-radius:4px;padding:7px 9px}
+  .when{font-size:12px;color:var(--dim);margin-top:4px}
+  .warn{font-size:12px;color:var(--warn);margin-top:4px}
+  .tools button{width:76px}
+  .meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:4px}
+  .meta .when{margin:0;flex:1;min-width:200px}
+  .link{background:none;border:none;padding:2px 0;min-height:24px;font-size:12px;color:var(--accent);text-decoration:underline;cursor:pointer}
+  .link:disabled{color:var(--dim);text-decoration:none}
+  .empty{color:var(--dim);font-size:13px;padding:8px 0}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}aside{position:static}.ln{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Voice Studio</h1>
+  <span class="status" id="status">Loading…</span>
+  <span class="spacer"></span>
+  <label class="chk"><input type="checkbox" id="radio" checked> Radio filter</label>
+  <button id="stop" type="button">Stop</button>
+  <button id="save" type="button" disabled>Save script</button>
+  <button id="build" type="button" class="primary">Save &amp; rebuild game</button>
+</header>
+<div class="layout">
+  <aside>
+    <div class="card">
+      <h2>Cast</h2>
+      <div id="cast"></div>
+    </div>
+    <div class="card">
+      <h2>Scenes</h2>
+      <nav id="nav"></nav>
+    </div>
+    <div class="card tips">
+      <h2>Writing for Kokoro</h2>
+      <ul>
+        <li>Short, complete sentences read best.</li>
+        <li>It can't stop mid-word, so avoid cut-offs like "It-".</li>
+        <li>Fear has to be in the words; it reads everything flat.</li>
+        <li>Spell out abbreviations ("Saint", not "St.").</li>
+        <li>Ctrl+Enter plays the line you're editing. Ctrl+S saves.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Game</h2>
+      <p class="tips" style="margin:0 0 6px">Rebuild, then reload the game to hear your changes in place.</p>
+      <a href="http://localhost:8765/" target="_blank" rel="noopener">Open the game</a>
+      <div id="log"></div>
+    </div>
+  </aside>
+  <main id="scenes"></main>
+</div>
+<script>
+const GROUPS = [['am', 'American men'], ['bm', 'British men'], ['af', 'American women'], ['bf', 'British women']];
+// Lines played by exact id in code can't be added to or removed.
+const FIXED = (id) => id.startsWith('teach.') || id.startsWith('misc.');
+let script, saved, voices = [], ctx, input, wet, dry, src = null, playingRow = null, runId = 0;
+
+const $ = (id) => document.getElementById(id);
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const group = (id) => id.slice(0, id.lastIndexOf('.'));
+const savedLine = (id) => { for (const s of saved.scenes) for (const l of s.lines) if (l.id === id) return l; return null; };
+
+// The same radio chain the game uses.
+function audio() {
+  if (ctx) return ctx;
+  ctx = new AudioContext();
+  input = ctx.createGain(); dry = ctx.createGain(); wet = ctx.createGain();
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 380; hp.Q.value = .7;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3100; lp.Q.value = .9;
+  const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 1700; pk.gain.value = 7;
+  const drive = ctx.createWaveShaper();
+  const curve = new Float32Array(512);
+  for (let i = 0; i < 512; i++) curve[i] = Math.tanh((i / 255.5 - 1) * 3);
+  drive.curve = curve;
+  const pre = ctx.createGain(); pre.gain.value = 1.5;
+  const post = ctx.createGain(); post.gain.value = .75;
+  input.connect(pre); pre.connect(hp); hp.connect(pk); pk.connect(drive); drive.connect(lp); lp.connect(post); post.connect(wet);
+  input.connect(dry); wet.connect(ctx.destination); dry.connect(ctx.destination);
+  applyRadio();
+  return ctx;
+}
+function applyRadio() {
+  if (!ctx) return;
+  const on = $('radio').checked;
+  wet.gain.value = on ? 1 : 0; dry.gain.value = on ? 0 : 1;
+}
+
+function stop() {
+  runId++;
+  if (src) { src.onended = null; try { src.stop(); } catch {} src = null; }
+  if (playingRow) playingRow.classList.remove('playing');
+  playingRow = null;
+}
+
+// Renders the line as it reads now (cached server-side) and plays it.
+async function speak(who, text, row) {
+  audio(); ctx.resume();
+  stop();
+  const id = runId;
+  const cast = script.cast[who];
+  if (row) { row.classList.add('playing'); playingRow = row; }
+  setStatus('Rendering…');
+  try {
+    const r = await fetch('/api/say', { method: 'POST', body: JSON.stringify({ voice: cast.voice, speed: cast.speed, text }) });
+    if (!r.ok) throw new Error((await r.json()).error);
+    const buf = await ctx.decodeAudioData(await r.arrayBuffer());
+    if (id !== runId) return false;
+    refreshStatus();
+    return await new Promise((resolve) => {
+      const s = ctx.createBufferSource();
+      s.buffer = buf; s.connect(input);
+      s.onended = () => { if (src === s) { src = null; if (row) row.classList.remove('playing'); playingRow = null; } resolve(id === runId); };
+      src = s; s.start();
+    });
+  } catch (e) {
+    setStatus(`Couldn't render: ${e.message}`);
+    if (row) row.classList.remove('playing');
+    return false;
+  }
+}
+
+async function playScene(scene) {
+  stop();
+  const mine = runId;
+  for (const l of scene.lines) {
+    if (runId !== mine) return;
+    const row = document.querySelector(`[data-id="${CSS.escape(l.id)}"]`);
+    row?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const ok = await speak(l.who, l.text, row);
+    if (!ok) return;
+    await new Promise((r) => setTimeout(r, 450));
+  }
+}
+
+function countChanges() {
+  let n = 0;
+  for (const s of script.scenes) for (const l of s.lines) { const o = savedLine(l.id); if (!o || o.text !== l.text || o.who !== l.who) n++; }
+  for (const s of saved.scenes) for (const l of s.lines) if (!script.scenes.some((x) => x.lines.some((y) => y.id === l.id))) n++;
+  for (const w of Object.keys(script.cast)) { const a = script.cast[w], b = saved.cast[w]; if (a.voice !== b.voice || a.speed !== b.speed) n++; }
+  return n;
+}
+function setStatus(t, dirty = false) { const el = $('status'); el.textContent = t; el.classList.toggle('dirty', dirty); }
+function refreshStatus() {
+  const n = countChanges();
+  $('save').disabled = n === 0;
+  setStatus(n ? `${n} unsaved change${n > 1 ? 's' : ''}` : 'All changes saved', n > 0);
+}
+
+function voiceSelect(value) {
+  const sel = document.createElement('select');
+  for (const [prefix, label] of GROUPS) {
+    const og = document.createElement('optgroup'); og.label = label;
+    for (const v of voices.filter((x) => x.startsWith(prefix + '_'))) { const o = document.createElement('option'); o.value = v; o.textContent = v.slice(3); og.append(o); }
+    sel.append(og);
+  }
+  sel.value = value;
+  return sel;
+}
+
+function renderCast() {
+  const el = $('cast'); el.innerHTML = '';
+  for (const [who, c] of Object.entries(script.cast)) {
+    const card = document.createElement('div');
+    card.className = 'cast'; card.style.marginBottom = '14px';
+    card.innerHTML = `<div class="who"></div><div class="role"></div><div class="row"></div><div class="speed"><span>Speed</span><input type="range" min="0.7" max="1.3" step="0.02"><b></b></div>`;
+    card.querySelector('.who').textContent = who;
+    card.querySelector('.role').textContent = c.role || '';
+    const sel = voiceSelect(c.voice);
+    const test = document.createElement('button'); test.type = 'button'; test.textContent = 'Test';
+    const first = script.scenes.flatMap((s) => s.lines).find((l) => l.who === who);
+    test.onclick = () => first && speak(who, first.text, null);
+    sel.onchange = () => { c.voice = sel.value; refreshStatus(); if (first) speak(who, first.text, null); };
+    card.querySelector('.row').append(sel, test);
+    const range = card.querySelector('input'), val = card.querySelector('b');
+    range.value = c.speed; val.textContent = Number(c.speed).toFixed(2);
+    range.oninput = () => { c.speed = Number(range.value); val.textContent = c.speed.toFixed(2); refreshStatus(); };
+    el.append(card);
+  }
+}
+
+function lineRow(scene, l, i) {
+  const row = document.createElement('div');
+  row.className = 'ln'; row.dataset.id = l.id;
+  const left = document.createElement('div');
+  const who = document.createElement('select');
+  for (const w of Object.keys(script.cast)) { const o = document.createElement('option'); o.value = w; o.textContent = w; who.append(o); }
+  who.value = l.who;
+  const id = document.createElement('div'); id.className = 'id'; id.textContent = l.id;
+  left.append(who, id);
+  const mid = document.createElement('div');
+  const ta = document.createElement('textarea'); ta.value = l.text; ta.rows = Math.max(2, Math.ceil(l.text.length / 70));
+  const meta = document.createElement('div'); meta.className = 'meta';
+  const when = document.createElement('div'); when.className = 'when'; when.textContent = l.when ? `Plays: ${l.when}` : '';
+  const warn = document.createElement('div'); warn.className = 'warn';
+  mid.append(ta, meta, warn);
+  const tools = document.createElement('div'); tools.className = 'tools';
+  const play = document.createElement('button'); play.type = 'button'; play.textContent = 'Play';
+  const mk = (t) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = t; return b; };
+  const revert = mk('Revert');
+  tools.append(play);
+  meta.append(when, revert);
+  if (!FIXED(l.id)) {
+    const add = mk('Add a line after'); add.title = 'Add a new line after this one, in the same moment';
+    const del = mk('Delete');
+    add.onclick = () => {
+      const g = group(l.id);
+      const used = script.scenes.flatMap((s) => s.lines).filter((x) => group(x.id) === g).map((x) => Number(x.id.slice(g.length + 1)) || 0);
+      scene.lines.splice(i + 1, 0, { id: `${g}.${Math.max(0, ...used) + 1}`, who: l.who, text: 'New line.', when: l.when });
+      renderScenes(); refreshStatus();
+    };
+    del.onclick = () => {
+      if (!confirm(`Delete this line?\n\n"${l.text}"`)) return;
+      scene.lines.splice(i, 1); renderScenes(); refreshStatus();
+    };
+    meta.append(add, del);
+  }
+  row.append(left, mid, tools);
+
+  const mark = () => {
+    const o = savedLine(l.id);
+    row.classList.toggle('changed', !o || o.text !== l.text || o.who !== l.who);
+    revert.disabled = !o || (o.text === l.text && o.who === l.who);
+    warn.textContent = /\w-(\s|$)/.test(l.text) ? 'Kokoro can\'t stop mid-word; this cut-off will sound odd.' : /\.\.\./.test(l.text) ? 'Ellipses tend to be read strangely.' : '';
+  };
+  ta.oninput = () => { l.text = ta.value; mark(); refreshStatus(); };
+  ta.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); speak(l.who, l.text, row); } };
+  who.onchange = () => { l.who = who.value; mark(); refreshStatus(); };
+  play.onclick = () => (playingRow === row ? stop() : speak(l.who, l.text, row));
+  revert.onclick = () => { const o = savedLine(l.id); if (!o) return; l.text = o.text; l.who = o.who; ta.value = o.text; who.value = o.who; mark(); refreshStatus(); };
+  mark();
+  return row;
+}
+
+function renderScenes() {
+  const main = $('scenes'), nav = $('nav');
+  main.innerHTML = ''; nav.innerHTML = '';
+  for (const scene of script.scenes) {
+    const sec = document.createElement('section'); sec.className = 'scene'; sec.id = `scene-${scene.id}`;
+    const head = document.createElement('div'); head.className = 'scene-head';
+    const h = document.createElement('h3'); h.textContent = scene.title;
+    const all = document.createElement('button'); all.type = 'button'; all.textContent = 'Play scene';
+    all.onclick = () => playScene(scene);
+    head.append(h, all);
+    sec.append(head);
+    if (!scene.lines.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'No lines.'; sec.append(e); }
+    scene.lines.forEach((l, i) => sec.append(lineRow(scene, l, i)));
+    main.append(sec);
+    const a = document.createElement('a'); a.href = `#scene-${scene.id}`; a.textContent = scene.title; nav.append(a);
+  }
+}
+
+async function save() {
+  const r = await fetch('/api/save', { method: 'POST', body: JSON.stringify({ script }) });
+  const j = await r.json();
+  if (!r.ok) { setStatus(`Not saved: ${j.error}`, true); return false; }
+  saved = clone(script);
+  renderScenes(); refreshStatus();
+  return true;
+}
+
+$('save').onclick = save;
+$('stop').onclick = stop;
+$('radio').onchange = applyRadio;
+$('build').onclick = async () => {
+  const b = $('build');
+  if (countChanges() && !(await save())) return;
+  b.disabled = true; b.textContent = 'Rebuilding…';
+  setStatus('Rendering changed lines and rebuilding the game…');
+  try {
+    const r = await fetch('/api/build', { method: 'POST' });
+    const j = await r.json();
+    $('log').textContent = j.log || j.error || '';
+    setStatus(r.ok ? 'Game rebuilt. Reload the game to hear it.' : `Rebuild failed: ${j.error || 'see log'}`, !r.ok);
+  } catch (e) { setStatus(`Rebuild failed: ${e.message}`, true); }
+  b.disabled = false; b.textContent = 'Save & rebuild game';
+};
+addEventListener('keydown', (e) => { if (e.key === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (countChanges()) save(); } });
+addEventListener('beforeunload', (e) => { if (script && countChanges()) { e.preventDefault(); e.returnValue = ''; } });
+
+fetch('/api/script').then((r) => r.json()).then((j) => {
+  script = j.script; saved = clone(j.script); voices = j.voices;
+  renderCast(); renderScenes(); refreshStatus();
+}).catch((e) => setStatus(`Couldn't load the script: ${e.message}`, true));
+</script>
+</body>
+</html>
