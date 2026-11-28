@@ -15,7 +15,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "First-person VHS horror: alone in a Sturmtiger, every round has a name on it.",
+  "description": "First-person WW2 horror: alone in a Sturmtiger, with your dead squad on the radio.",
   "dependencies": {
     "esbuild": "^0.24.0",
     "three": "^0.170.0"

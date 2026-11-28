@@ -6,7 +6,9 @@ Level 1, the forest road, is built. The plan and our decisions are in [docs/PLAN
 
 ## Play
 
-Open `dist/index.html` in Chrome or Edge. It's one self-contained file. Headphones recommended.
+Play it in your browser at **https://dyatsula.github.io/leave-only-craters/** (Chrome or Edge, headphones recommended).
+
+To play a local build instead, run `npm install` and `npm run build`, then open `dist/index.html`. It's one self-contained file.
 
 ## Controls
 
